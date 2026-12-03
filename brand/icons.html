@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Pen icons</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Inter:wght@400;700;900&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root { --cream:#fbf7ef; --ink:#1c1a17; --red:#ee1c1c; --muted:#8a8174; --line:#d9d1c3; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--cream); color:var(--ink); font-family:Inter, sans-serif; padding:56px 64px 80px; }
+  h1 { font-size:44px; font-weight:900; letter-spacing:-0.03em; }
+  .sub { margin-top:8px; color:var(--muted); font-size:18px; }
+  .lockup { margin-top:28px; display:flex; align-items:baseline; gap:14px; }
+  .lockup .r { font-weight:900; font-size:64px; letter-spacing:-0.05em; color:var(--red); }
+  .lockup .p { font-family:"Permanent Marker"; font-size:70px; color:var(--ink); transform:rotate(-4deg) translateY(4px); display:inline-block; }
+  .grid { margin-top:36px; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:24px; }
+  .opt { background:#fff; border-radius:22px; box-shadow:0 10px 30px rgba(28,26,23,.08); padding:28px 24px 22px; }
+  .sizes { display:flex; align-items:flex-end; gap:18px; height:200px; }
+  .sizes svg { display:block; }
+  .dock { margin-top:18px; background:var(--ink); border-radius:14px; padding:14px; display:flex; gap:12px; align-items:center; }
+  .opt b { display:block; margin-top:18px; font-size:22px; letter-spacing:-0.02em; }
+  .opt p { margin-top:6px; color:var(--muted); font-size:16px; line-height:1.4; }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="felt" x="-30%" y="-30%" width="160%" height="160%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#f4eee2"/>
+      </linearGradient>
+
+      <!-- 1. Circled on the screen -->
+      <symbol id="i1" viewBox="0 0 100 100">
+        <rect x="4" y="4" width="92" height="92" rx="21" fill="url(#tile)"/>
+        <rect x="20" y="28" width="44" height="6" rx="3" fill="#d9d1c3"/>
+        <rect x="20" y="46" width="60" height="8" rx="4" fill="#1c1a17"/>
+        <rect x="20" y="66" width="36" height="6" rx="3" fill="#d9d1c3"/>
+        <g filter="url(#felt)" fill="none" stroke="#ee1c1c" stroke-linecap="round" stroke-width="5.5">
+          <path d="M70 39 C 56 33, 22 34, 14 45 C 8 56, 26 63, 52 62 C 78 61, 90 54, 86 45 C 83 40, 76 37, 66 36"/>
+        </g>
+      </symbol>
+
+      <!-- 2. A window with a marked-up button -->
+      <symbol id="i2" viewBox="0 0 100 100">
+        <rect x="4" y="4" width="92" height="92" rx="21" fill="url(#tile)"/>
+        <rect x="16" y="20" width="68" height="60" rx="8" fill="#fff" stroke="#1c1a17" stroke-width="3"/>
+        <line x1="16" y1="32" x2="84" y2="32" stroke="#1c1a17" stroke-width="3"/>
+        <circle cx="23" cy="26" r="2" fill="#1c1a17"/><circle cx="30" cy="26" r="2" fill="#1c1a17"/><circle cx="37" cy="26" r="2" fill="#1c1a17"/>
+        <rect x="24" y="41" width="32" height="5" rx="2.5" fill="#d9d1c3"/>
+        <rect x="50" y="60" width="24" height="10" rx="3" fill="#1c1a17"/>
+        <g filter="url(#felt)" fill="none" stroke="#ee1c1c" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+          <path d="M80 58 C 74 51, 50 51, 45 59 C 41 67, 52 75, 66 74 C 80 73, 86 66, 82 60"/>
+          <path d="M22 72 L38 60 M30 58 L38 60 L36 68"/>
+        </g>
+      </symbol>
+
+      <!-- 3. Screenshot corners with a mark -->
+      <symbol id="i3" viewBox="0 0 100 100">
+        <rect x="4" y="4" width="92" height="92" rx="21" fill="url(#tile)"/>
+        <g fill="none" stroke="#1c1a17" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 34 V18 H34"/><path d="M66 18 H82 V34"/><path d="M82 66 V82 H66"/><path d="M34 82 H18 V66"/>
+        </g>
+        <g filter="url(#felt)" fill="none" stroke="#ee1c1c" stroke-linecap="round" stroke-width="6">
+          <path d="M60 36 C 50 30, 32 34, 31 49 C 30 64, 46 70, 58 66 C 70 62, 72 46, 64 39 C 61 36, 57 35, 53 35"/>
+        </g>
+      </symbol>
+
+      <!-- 4. Talk and mark -->
+      <symbol id="i4" viewBox="0 0 100 100">
+        <rect x="4" y="4" width="92" height="92" rx="21" fill="url(#tile)"/>
+        <path d="M22 26 H78 A6 6 0 0 1 84 32 V62 A6 6 0 0 1 78 68 H44 L30 80 V68 H22 A6 6 0 0 1 16 62 V32 A6 6 0 0 1 22 26 Z" fill="#fff" stroke="#1c1a17" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="26" y="38" width="30" height="5" rx="2.5" fill="#d9d1c3"/>
+        <rect x="26" y="50" width="22" height="5" rx="2.5" fill="#d9d1c3"/>
+        <g filter="url(#felt)" fill="none" stroke="#ee1c1c" stroke-linecap="round" stroke-width="5.5">
+          <path d="M76 42 C 72 34, 56 34, 54 44 C 52 54, 64 58, 72 54 C 80 50, 80 42, 74 39"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <h1>Red Pen: app icon</h1>
+  <p class="sub">The icon shows what Red Pen does: mark up a screen. Each option at 180, 64 and 32 px, and in a dark dock.</p>
+  <div class="lockup"><span class="r">Red</span><span class="p">Pen</span></div>
+
+  <div class="grid">
+    <div class="opt">
+      <div class="sizes"><svg width="180" height="180"><use href="#i1"/></svg><svg width="64" height="64"><use href="#i1"/></svg><svg width="32" height="32"><use href="#i1"/></svg></div>
+      <div class="dock"><svg width="56" height="56"><use href="#i1"/></svg><svg width="40" height="40"><use href="#i1"/></svg></div>
+      <b>1. Circled line</b><p>A red loop around one line of a page. Simple, reads at every size.</p>
+    </div>
+    <div class="opt">
+      <div class="sizes"><svg width="180" height="180"><use href="#i2"/></svg><svg width="64" height="64"><use href="#i2"/></svg><svg width="32" height="32"><use href="#i2"/></svg></div>
+      <div class="dock"><svg width="56" height="56"><use href="#i2"/></svg><svg width="40" height="40"><use href="#i2"/></svg></div>
+      <b>2. Marked-up window</b><p>An app window with its button circled and an arrow. The most literal.</p>
+    </div>
+    <div class="opt">
+      <div class="sizes"><svg width="180" height="180"><use href="#i3"/></svg><svg width="64" height="64"><use href="#i3"/></svg><svg width="32" height="32"><use href="#i3"/></svg></div>
+      <div class="dock"><svg width="56" height="56"><use href="#i3"/></svg><svg width="40" height="40"><use href="#i3"/></svg></div>
+      <b>3. Capture and mark</b><p>Screenshot corners with a red loop inside: capture, then mark.</p>
+    </div>
+    <div class="opt">
+      <div class="sizes"><svg width="180" height="180"><use href="#i4"/></svg><svg width="64" height="64"><use href="#i4"/></svg><svg width="32" height="32"><use href="#i4"/></svg></div>
+      <div class="dock"><svg width="56" height="56"><use href="#i4"/></svg><svg width="40" height="40"><use href="#i4"/></svg></div>
+      <b>4. Talk and mark</b><p>A speech bubble with a red loop: you talk, and you mark.</p>
+    </div>
+  </div>
+</body>
+</html>

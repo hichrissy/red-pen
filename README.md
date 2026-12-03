@@ -58,7 +58,7 @@ If you rebuild, macOS can forget these permissions. To stop this, sign the app w
 |---|---|
 | `main.swift` | Drawing layer, speech, screenshot and paste |
 | `Settings.swift` | Settings window and saved choices |
-| `make-icon.swift` | Draws the app icon |
+| `brand/` | Wordmark and app icon sources |
 | `build.sh` | Builds, signs and starts the app |
 
 ## Licence

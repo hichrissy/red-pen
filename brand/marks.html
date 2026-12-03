@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Pen marks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat+Brush&family=Rock+Salt&family=Inter:wght@400;700;900&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root { --cream:#fbf7ef; --ink:#1c1a17; --red:#ee1c1c; --muted:#8a8174; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--cream); color:var(--ink); font-family:Inter, sans-serif; padding:56px 64px 80px; }
+  h1 { font-size:44px; font-weight:900; letter-spacing:-0.03em; }
+  .sub { margin-top:8px; color:var(--muted); font-size:18px; }
+  .grid { margin-top:40px; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:28px; }
+  .opt { background:#fff; border-radius:22px; box-shadow:0 10px 30px rgba(28,26,23,.08); overflow:hidden; }
+  .stage { height:300px; display:flex; align-items:center; justify-content:center; position:relative; }
+  .stage.dark { background:var(--ink); height:150px; }
+  .label { display:flex; justify-content:space-between; align-items:baseline; padding:18px 24px 22px; border-top:1px solid #eee6d8; }
+  .label b { font-size:22px; letter-spacing:-0.02em; }
+  .label span { font-family:"Space Mono", monospace; font-size:14px; color:var(--muted); }
+  .felt { filter:url(#felt); }
+  .icon { width:96px; height:96px; border-radius:22px; background:var(--cream); box-shadow:0 4px 14px rgba(0,0,0,.12); display:flex; align-items:center; justify-content:center; position:absolute; right:20px; top:20px; width:80px; height:80px; border-radius:18px; }
+  .dark .icon { background:#2a2622; }
+
+  /* A: all marker */
+  .a-word { font-family:"Permanent Marker"; font-size:120px; color:var(--red); transform:rotate(-3deg); letter-spacing:.01em; }
+  .dark .a-word { font-size:60px; }
+
+  /* B: type + marker */
+  .b-wrap { display:flex; align-items:baseline; gap:18px; }
+  .b-red { font-weight:900; font-size:118px; letter-spacing:-0.05em; color:var(--red); }
+  .b-pen { font-family:"Permanent Marker"; font-size:128px; color:var(--ink); transform:rotate(-4deg) translateY(6px); display:inline-block; }
+  .dark .b-red { font-size:58px; }
+  .dark .b-pen { font-size:64px; color:var(--cream); }
+
+  /* C: loop mark */
+  .c-wrap { position:relative; display:flex; align-items:center; }
+  .c-word { font-weight:900; font-size:104px; letter-spacing:-0.05em; position:relative; z-index:1; padding:0 34px; }
+  .c-word { color:var(--red); } .c-word em { font-style:normal; color:var(--ink); }
+  .c-loop { position:absolute; left:-10px; top:-34px; width:calc(100% + 30px); height:calc(100% + 64px); }
+  .dark .c-word { font-size:52px; padding:0 18px; } .dark .c-word em { color:var(--cream); }
+  .dark .c-loop { top:-18px; height:calc(100% + 34px); }
+
+  /* D: scrawl */
+  .d-word { font-family:"Rock Salt"; font-size:82px; color:var(--red); transform:rotate(-5deg); }
+  .d-under { position:absolute; left:50%; top:62%; width:520px; margin-left:-260px; }
+  .dark .d-word { font-size:40px; }
+  .dark .d-under { width:260px; margin-left:-130px; top:66%; }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <!-- Felt-tip edge: a little roughness and ink pooling, so it reads as a marker, not a font. -->
+    <filter id="felt" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.5" numOctaves="2" seed="3" result="blot"/>
+      <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.35 1.12" result="mask"/>
+      <feComposite in="d" in2="mask" operator="in"/>
+    </filter>
+    <symbol id="loop" viewBox="0 0 400 140" preserveAspectRatio="none">
+      <path d="M300 18 C 230 2, 60 8, 18 52 C -8 92, 70 132, 210 130 C 340 128, 398 98, 388 62 C 380 32, 330 16, 262 14" fill="none" stroke="#ee1c1c" stroke-width="7" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <h1>Red Pen: marker marks</h1>
+  <p class="sub">Four directions. Each shows the wordmark, the app icon, and the mark on dark.</p>
+
+  <div class="grid">
+    <!-- A -->
+    <div class="opt">
+      <div class="stage"><div class="a-word felt">Red Pen</div>
+        <div class="icon"><span class="felt" style="font-family:'Permanent Marker';font-size:46px;color:#ee1c1c;transform:rotate(-4deg)">RP</span></div>
+      </div>
+      <div class="stage dark"><div class="a-word felt">Red Pen</div></div>
+      <div class="label"><b>A. All marker</b><span>Permanent Marker, felt edge</span></div>
+    </div>
+
+    <!-- B -->
+    <div class="opt">
+      <div class="stage"><div class="b-wrap"><span class="b-red">Red</span><span class="b-pen felt">Pen</span></div>
+        <div class="icon"><span class="felt" style="font-family:'Permanent Marker';font-size:44px;color:#1c1a17;transform:rotate(-5deg)">Pen</span></div>
+      </div>
+      <div class="stage dark"><div class="b-wrap"><span class="b-red">Red</span><span class="b-pen felt">Pen</span></div></div>
+      <div class="label"><b>B. Type, then the pen takes over</b><span>Red type + black marker</span></div>
+    </div>
+
+    <!-- C -->
+    <div class="opt">
+      <div class="stage"><div class="c-wrap"><svg class="c-loop felt"><use href="#loop"/></svg><div class="c-word">Red <em>Pen</em></div></div>
+        <div class="icon"><svg width="70" height="34" class="felt" style="overflow:visible"><use href="#loop" width="70" height="34"/></svg></div>
+      </div>
+      <div class="stage dark"><div class="c-wrap"><svg class="c-loop felt"><use href="#loop"/></svg><div class="c-word">Red <em>Pen</em></div></div></div>
+      <div class="label"><b>C. Circled</b><span>Inter Black inside a marker loop</span></div>
+    </div>
+
+    <!-- D -->
+    <div class="opt">
+      <div class="stage"><div class="d-word felt">red pen</div>
+        <svg class="d-under felt" viewBox="0 0 520 40"><path d="M10 26 C 150 10, 330 34, 510 14" fill="none" stroke="#ee1c1c" stroke-width="8" stroke-linecap="round"/></svg>
+        <div class="icon"><span class="felt" style="font-family:'Rock Salt';font-size:30px;color:#ee1c1c;transform:rotate(-6deg)">rp</span></div>
+      </div>
+      <div class="stage dark"><div class="d-word felt">red pen</div>
+        <svg class="d-under felt" viewBox="0 0 520 40"><path d="M10 26 C 150 10, 330 34, 510 14" fill="none" stroke="#ee1c1c" stroke-width="8" stroke-linecap="round"/></svg>
+      </div>
+      <div class="label"><b>D. Quick scrawl</b><span>Rock Salt, underlined</span></div>
+    </div>
+  </div>
+</body>
+</html>
