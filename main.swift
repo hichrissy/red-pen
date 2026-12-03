@@ -148,9 +148,16 @@ final class Listener {
     private var finished: ((String) -> Void)?
     private(set) var text = ""
     var onUpdate: ((String) -> Void)?
+    /// After a pause the recogniser starts a new stretch with only the new words,
+    /// so finished stretches are kept here.
+    private var said = ""
+    /// The recogniser's text when the last stretch finished, in case it keeps the old words.
+    private var heardBefore = ""
 
     func start() {
         text = ""
+        said = ""
+        heardBefore = ""
         let req = SFSpeechAudioBufferRecognitionRequest()
         req.shouldReportPartialResults = true
         req.addsPunctuation = true
@@ -167,12 +174,24 @@ final class Listener {
         task = recogniser?.recognitionTask(with: req) { [weak self] result, error in
             DispatchQueue.main.async {
                 guard let self else { return }
-                if let result {
-                    self.text = result.bestTranscription.formattedString
-                    self.onUpdate?(self.text)
-                }
+                if let result { self.take(result) }
                 if result?.isFinal == true || error != nil { self.complete() }
             }
+        }
+    }
+
+    private func take(_ result: SFSpeechRecognitionResult) {
+        let heard = result.bestTranscription.formattedString
+        var stretch = heard
+        if !heardBefore.isEmpty, heard.hasPrefix(heardBefore) {
+            stretch = String(heard.dropFirst(heardBefore.count)).trimmingCharacters(in: .whitespaces)
+        }
+        text = [said, stretch].filter { !$0.isEmpty }.joined(separator: " ")
+        onUpdate?(text)
+        // Metadata comes with the last result of each stretch of speech.
+        if result.speechRecognitionMetadata != nil {
+            said = text
+            heardBefore = heard
         }
     }
 
