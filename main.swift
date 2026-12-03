@@ -122,14 +122,18 @@ final class ListeningBar: NSView {
     func show(_ spoken: String) {
         words.stringValue = spoken.isEmpty ? "Listening. Talk and draw." : spoken
         words.textColor = spoken.isEmpty ? NSColor(calibratedWhite: 1, alpha: 0.7) : .white
-        hint.stringValue = "\(keyName) to send  ·  Esc to cancel  ·  ⌘Z to undo"
+        let send = held ? "Let go of \(keyName) to send" : "Tap \(keyName) to send"
+        hint.stringValue = "\(send)  ·  Esc to cancel  ·  ⌘Z to undo"
     }
+
+    /// True while the trigger key is held down for this session.
+    var held = false { didSet { show(words.stringValue == "Listening. Talk and draw." ? "" : words.stringValue) } }
 
     private var keyName: String {
         switch Prefs.triggerKey {
-        case kVK_RightControl: return "Tap right Control"
-        case kVK_RightCommand: return "Tap right Command"
-        default: return "Tap left Control"
+        case kVK_RightControl: return "right Control"
+        case kVK_RightCommand: return "right Command"
+        default: return "left Control"
         }
     }
 }
@@ -263,8 +267,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }, 1, &spec, nil, nil)
     }
 
-    // Tap the trigger key once to start, tap again to send.
+    // Hold the trigger key to talk and draw, let go to send. A quick tap starts, a second tap sends.
     private var controlDownAt: Date?
+    private var holdStart: DispatchWorkItem?
+    private var heldSession = false
 
     private var eventTap: CFMachPort?
 
@@ -291,16 +297,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func handle(_ e: NSEvent) {
         if e.type == .keyDown {
-            // Trigger used with another key, such as ⌃C: not a tap.
+            // Trigger used with another key, such as ⌃C: not a tap or a hold.
             controlDownAt = nil
+            holdStart?.cancel()
+            holdStart = nil
             return
         }
         guard Int(e.keyCode) == Prefs.triggerKey else { return }
+
         if e.modifierFlags.contains(Prefs.triggerFlag) {
             controlDownAt = Date()
+            guard window == nil else { return }
+            let work = DispatchWorkItem { [weak self] in
+                guard let self, self.window == nil else { return }
+                self.heldSession = true
+                self.begin()
+            }
+            holdStart = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: work)
             return
         }
-        guard let downAt = controlDownAt, Date().timeIntervalSince(downAt) < 0.5 else { return }
+
+        holdStart?.cancel()
+        holdStart = nil
+        if heldSession {
+            controlDownAt = nil
+            finish()
+            return
+        }
+        guard let downAt = controlDownAt, Date().timeIntervalSince(downAt) < 0.3 else { controlDownAt = nil; return }
         controlDownAt = nil
         if window == nil { begin() } else { finish() }
     }
@@ -344,6 +369,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window = w
         drawView = view
         bar = listening
+        listening.held = heldSession
 
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
@@ -352,6 +378,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func cancel() {
+        heldSession = false
         listener.cancel()
         teardown()
         previousApp?.activate()
@@ -359,6 +386,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func finish() {
         guard let w = window, let view = drawView else { return }
+        heldSession = false
         bar?.isHidden = true
         // No marks, no screenshot: only the words are sent.
         let image = view.strokes.isEmpty ? nil : composite(window: w, view: view)

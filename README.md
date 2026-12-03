@@ -4,13 +4,15 @@
 
 Talk and draw on your Mac screen at the same time. When you finish, Red Pen pastes your words and the marked-up screenshot into the app you were using, for example Claude Code.
 
-I built it because screenshots broke the flow of voice mode. To show Claude a problem, I had to take a screenshot, open Markup, draw a circle, save, drag the file in, and then explain it. With Red Pen I tap one key, say "this button is too close to the edge", circle the button, and tap the key again.
+I built it because screenshots broke the flow of voice mode. To show Claude a problem, I had to take a screenshot, open Markup, draw a circle, save, drag the file in, and then explain it. With Red Pen I hold one key, say "this button is too close to the edge", circle the button, and let go.
 
 ## How it works
 
-1. Tap **left Control**. A red frame shows on the screen and Red Pen starts to listen.
+1. Hold **left Control**. A red frame shows on the screen and Red Pen starts to listen.
 2. Talk, and draw on anything with the mouse.
-3. Tap **left Control** again. Red Pen pastes your words and the screenshot path into the app you were using.
+3. Let go. Red Pen pastes your words and the screenshot path into the app you were using.
+
+You can also tap **left Control** to start, and tap it again to send.
 
 If you do not draw, Red Pen sends only your words. **⌘Z** removes the last mark. **Esc** cancels. **⌃⌥D** also starts and sends.
 

@@ -56,9 +56,14 @@ struct SettingsView: View {
             Form {
                 Section {
                     Picker("Start and send", selection: $triggerKey) {
-                        Text("Tap left Control").tag(kVK_Control)
-                        Text("Tap right Control").tag(kVK_RightControl)
-                        Text("Tap right Command").tag(kVK_RightCommand)
+                        Text("Left Control").tag(kVK_Control)
+                        Text("Right Control").tag(kVK_RightControl)
+                        Text("Right Command").tag(kVK_RightCommand)
+                    }
+                    LabeledContent("How") {
+                        Text("Hold to talk and draw, let go to send. Or tap to start and tap to send.")
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
                     }
                     LabeledContent("Also") { Text("⌃⌥D").foregroundStyle(.secondary) }
                 }
