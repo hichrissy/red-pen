@@ -443,11 +443,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: Paste
 
+    /// Terminal (where Claude Code runs) by default, or the app that was in front when drawing started.
+    private func pasteTarget() -> NSRunningApplication? {
+        if Prefs.pasteInto == "terminal",
+           let terminal = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Terminal").first {
+            return terminal
+        }
+        return previousApp
+    }
+
     private func paste(_ text: String) {
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.setString(text, forType: .string)
-        previousApp?.activate()
+        pasteTarget()?.activate()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
             // Without Accessibility access the text stays on the clipboard for ⌘V.
             guard AXIsProcessTrusted() else { return }

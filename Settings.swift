@@ -10,6 +10,7 @@ enum Prefs {
     static var penColour: NSColor { PenColour(rawValue: defaults.string(forKey: "penColour") ?? "")?.nsColor ?? PenColour.red.nsColor }
     static var penWidth: CGFloat { CGFloat(defaults.object(forKey: "penWidth") as? Double ?? 9) }
     static var autoSend: Bool { defaults.bool(forKey: "autoSend") }
+    static var pasteInto: String { defaults.string(forKey: "pasteInto") ?? "terminal" }
 
     /// The modifier flag that the trigger key sets while it is down.
     static var triggerFlag: NSEvent.ModifierFlags {
@@ -35,6 +36,7 @@ struct SettingsView: View {
     @AppStorage("penColour") private var penColour = PenColour.red.rawValue
     @AppStorage("penWidth") private var penWidth = 9.0
     @AppStorage("autoSend") private var autoSend = false
+    @AppStorage("pasteInto") private var pasteInto = "terminal"
     @State private var openAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
@@ -45,7 +47,7 @@ struct SettingsView: View {
                     .frame(width: 56, height: 56)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Red Pen").font(.title2.weight(.semibold))
-                    Text("Talk and draw on your screen. Red Pen pastes your words, and a screenshot if you drew on it, into the app you were using.")
+                    Text("Talk and draw on your screen. Red Pen pastes your words, and a screenshot if you drew on it, into Claude Code.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -87,6 +89,11 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Picker("Paste into", selection: $pasteInto) {
+                        Text("Terminal").tag("terminal")
+                        Text("The app you were using").tag("front")
+                    }
+                    .help("Terminal sends every note to your Claude Code window, even when you draw on another app.")
                     Toggle("Send straight away", isOn: $autoSend)
                         .help("Red Pen presses Return after it pastes. Turn off to add to the message first.")
                     Toggle("Open at login", isOn: $openAtLogin)
