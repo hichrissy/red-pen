@@ -4,6 +4,7 @@ import Cocoa
 import Carbon.HIToolbox
 import Speech
 import AVFoundation
+import ScreenCaptureKit
 
 let outDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("RedPen")
 
@@ -408,7 +409,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         heldSession = false
         bar?.isHidden = true
         // No marks, no screenshot: only the words are sent.
-        let image = view.strokes.isEmpty ? nil : composite(window: w, view: view)
+        guard !view.strokes.isEmpty else { send(image: nil); return }
+        composite(window: w, view: view) { [weak self] image in self?.send(image: image) }
+    }
+
+    private func send(image: NSBitmapImageRep?) {
         listener.stop { [weak self] spoken in
             guard let self else { return }
             self.teardown()
@@ -432,13 +437,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: Capture
 
     /// Captures the screen under the overlay, then draws the strokes on top at 1x.
-    private func composite(window w: NSWindow, view: DrawView) -> NSBitmapImageRep? {
+    /// ScreenCaptureKit leaves out Red Pen's own windows, so the shot is the screen under the overlay.
+    private func composite(window w: NSWindow, view: DrawView, done: @escaping (NSBitmapImageRep?) -> Void) {
         let frame = w.frame
+        let scale = w.backingScaleFactor
         let primaryHeight = NSScreen.screens[0].frame.height
         let cgRect = CGRect(x: frame.minX, y: primaryHeight - frame.maxY, width: frame.width, height: frame.height)
-        guard let shot = CGWindowListCreateImage(cgRect, .optionOnScreenBelowWindow,
-                                                 CGWindowID(w.windowNumber), .bestResolution),
-              let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(frame.width), pixelsHigh: Int(frame.height),
+        let finish: (CGImage?) -> Void = { shot in
+            DispatchQueue.main.async { done(shot.flatMap { self.draw(shot: $0, size: frame.size, view: view) }) }
+        }
+        SCShareableContent.getExcludingDesktopWindows(false, onScreenWindowsOnly: true) { content, _ in
+            guard let content,
+                  let display = content.displays.first(where: { $0.frame.contains(CGPoint(x: cgRect.midX, y: cgRect.midY)) })
+            else { finish(nil); return }
+            let mine = content.applications.filter { $0.processID == ProcessInfo.processInfo.processIdentifier }
+            let filter = SCContentFilter(display: display, excludingApplications: mine, exceptingWindows: [])
+            let config = SCStreamConfiguration()
+            config.sourceRect = cgRect.offsetBy(dx: -display.frame.minX, dy: -display.frame.minY)
+            config.width = Int(frame.width * scale)
+            config.height = Int(frame.height * scale)
+            config.showsCursor = false
+            SCScreenshotManager.captureImage(contentFilter: filter, configuration: config) { shot, _ in finish(shot) }
+        }
+    }
+
+    private func draw(shot: CGImage, size: NSSize, view: DrawView) -> NSBitmapImageRep? {
+        let frame = NSRect(origin: .zero, size: size)
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(frame.width), pixelsHigh: Int(frame.height),
                                          bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
                                          colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
         else { return nil }

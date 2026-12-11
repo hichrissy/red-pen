@@ -37,7 +37,8 @@ struct SettingsView: View {
     @AppStorage("penWidth") private var penWidth = 9.0
     @AppStorage("autoSend") private var autoSend = false
     @AppStorage("pasteInto") private var pasteInto = "terminal"
-    @State private var openAtLogin = SMAppService.mainApp.status == .enabled
+    // @AppStorage, not @State: the Command Line Tools on macOS 27 ship without the SwiftUI macro plugin.
+    @AppStorage("openAtLogin") private var openAtLogin = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -97,6 +98,7 @@ struct SettingsView: View {
                     Toggle("Send straight away", isOn: $autoSend)
                         .help("Red Pen presses Return after it pastes. Turn off to add to the message first.")
                     Toggle("Open at login", isOn: $openAtLogin)
+                        .onAppear { openAtLogin = SMAppService.mainApp.status == .enabled }
                         .onChange(of: openAtLogin) { _, on in
                             do {
                                 if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
