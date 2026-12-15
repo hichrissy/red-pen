@@ -48,7 +48,7 @@ struct SettingsView: View {
                     .frame(width: 56, height: 56)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Red Pen").font(.title2.weight(.semibold))
-                    Text("Talk and draw on your screen. Red Pen pastes your words, and a screenshot if you drew on it, into Claude Code.")
+                    Text("Talk and draw on your screen. Red Pen pastes your words, and a screenshot if you drew on it, into Claude Code or any other app.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

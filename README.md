@@ -2,7 +2,7 @@
 
 # Red Pen
 
-Talk and draw on your Mac screen at the same time. When you finish, Red Pen pastes your words and the marked-up screenshot into Claude Code in Terminal.
+Talk and draw on your Mac screen at the same time. When you finish, Red Pen pastes your words and the marked-up screenshot into Claude Code, ChatGPT, the Claude app or any other app.
 
 I built it because screenshots broke the flow of voice mode. To show Claude a problem, I had to take a screenshot, open Markup, draw a circle, save, drag the file in, and then explain it. With Red Pen I hold one key, say "this button is too close to the edge", circle the button, and let go.
 
@@ -10,7 +10,7 @@ I built it because screenshots broke the flow of voice mode. To show Claude a pr
 
 1. Hold **left Control**. A red frame shows on the screen and Red Pen starts to listen.
 2. Talk, and draw on anything with the mouse.
-3. Let go. Red Pen pastes your words and the screenshot path into your Claude Code window in Terminal.
+3. Let go. Red Pen pastes your words and the screenshot into your Claude Code window in Terminal, or into the app you were using.
 
 You can also tap **left Control** to start, and tap it again to send.
 
@@ -50,7 +50,7 @@ cd red-pen
 | Speech Recognition | To turn your voice into text |
 | Screen Recording | To take the screenshot |
 | Input Monitoring | To see when you tap the Control key |
-| Accessibility | To paste into Claude Code |
+| Accessibility | To paste your words and the screenshot |
 
 If you rebuild, macOS can forget these permissions. To stop this, sign the app with your own certificate: create a code-signing certificate called `Red Pen Local Signing` in Keychain Access, and `build.sh` uses it automatically.
 
