@@ -417,15 +417,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         listener.stop { [weak self] spoken in
             guard let self else { return }
             self.teardown()
-            var message = spoken.trimmingCharacters(in: .whitespacesAndNewlines)
-            if let url = image.flatMap(self.save) {
-                let note = "(Screenshot with my marks: \(url.path))"
-                message = message.isEmpty ? note : "\(message) \(note)"
+            let words = spoken.trimmingCharacters(in: .whitespacesAndNewlines)
+            let url = image.flatMap(self.save)
+            guard !words.isEmpty || url != nil else { self.previousApp?.activate(); return }
+            let target = self.pasteTarget()
+            if let url, !Self.terminals.contains(target?.bundleIdentifier ?? "") {
+                // Chat apps cannot open a file path, so they get the image itself, then the words.
+                self.paste(image: url, then: words, into: target)
+            } else {
+                // Claude Code in a terminal reads the screenshot from its path.
+                let note = url.map { "(Screenshot with my marks: \($0.path))" } ?? ""
+                self.paste([words, note].filter { !$0.isEmpty }.joined(separator: " "), into: target)
             }
-            guard !message.isEmpty else { self.previousApp?.activate(); return }
-            self.paste(message)
         }
     }
+
+    private static let terminals: Set<String> = [
+        "com.apple.Terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty", "dev.warp.Warp-Stable",
+    ]
 
     private func teardown() {
         window?.orderOut(nil)
@@ -496,26 +505,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return previousApp
     }
 
-    private func paste(_ text: String) {
+    private func paste(_ text: String, into target: NSRunningApplication?) {
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.setString(text, forType: .string)
-        pasteTarget()?.activate()
+        target?.activate()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
             // Without Accessibility access the text stays on the clipboard for ⌘V.
             guard AXIsProcessTrusted() else { return }
-            let src = CGEventSource(stateID: .combinedSessionState)
-            for down in [true, false] {
-                let e = CGEvent(keyboardEventSource: src, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: down)
-                e?.flags = .maskCommand
-                e?.post(tap: .cghidEventTap)
-            }
+            Self.press(kVK_ANSI_V, flags: .maskCommand)
             guard Prefs.autoSend else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                for down in [true, false] {
-                    CGEvent(keyboardEventSource: src, virtualKey: CGKeyCode(kVK_Return), keyDown: down)?.post(tap: .cghidEventTap)
-                }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { Self.press(kVK_Return) }
+        }
+    }
+
+    /// Pastes the screenshot as an image (and as a file, for apps that take attachments), then the words.
+    private func paste(image url: URL, then words: String, into target: NSRunningApplication?) {
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        if let image = NSImage(contentsOf: url) { pb.writeObjects([url as NSURL, image]) }
+        target?.activate()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            // Without Accessibility access the image stays on the clipboard for ⌘V.
+            guard AXIsProcessTrusted() else { return }
+            Self.press(kVK_ANSI_V, flags: .maskCommand)
+            guard !words.isEmpty else {
+                if Prefs.autoSend { DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { Self.press(kVK_Return) } }
+                return
             }
+            // Chat apps need a moment to take the image before the words go in.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.paste(words, into: nil) }
+        }
+    }
+
+    private static func press(_ key: Int, flags: CGEventFlags = []) {
+        let src = CGEventSource(stateID: .combinedSessionState)
+        for down in [true, false] {
+            let e = CGEvent(keyboardEventSource: src, virtualKey: CGKeyCode(key), keyDown: down)
+            e?.flags = flags
+            e?.post(tap: .cghidEventTap)
         }
     }
 }

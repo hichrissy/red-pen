@@ -14,6 +14,8 @@ I built it because screenshots broke the flow of voice mode. To show Claude a pr
 
 You can also tap **left Control** to start, and tap it again to send.
 
+In a terminal, Red Pen pastes the screenshot's path, so Claude Code can open it. In any other app, such as ChatGPT, the Claude app or Slack, Red Pen pastes the image itself, then your words.
+
 If you do not draw, Red Pen sends only your words. **⌘Z** removes the last mark. **Esc** cancels. **⌃⌥D** also starts and sends.
 
 Speech recognition runs on your Mac with Apple's Speech framework. Screenshots are saved in `~/RedPen`.
