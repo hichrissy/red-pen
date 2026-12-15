@@ -10,7 +10,7 @@ swiftc -O main.swift Settings.swift -o "$APP/Contents/MacOS/RedPen"
 # A fixed certificate keeps macOS permissions across rebuilds; fall back to ad-hoc on other Macs.
 IDENTITY="Red Pen Local Signing"
 security find-identity -p codesigning | grep -q "$IDENTITY" || IDENTITY="-"
-codesign --force --sign "$IDENTITY" --identifier com.protaige.redpen "$APP"
+codesign --force --sign "$IDENTITY" --identifier com.chrissylim.redpen "$APP"
 pkill -x RedPen && sleep 1 || true
 open "$APP"
 echo "Built and started $APP"

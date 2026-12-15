@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key><string>Red Pen</string>
-    <key>CFBundleIdentifier</key><string>com.protaige.redpen</string>
+    <key>CFBundleIdentifier</key><string>com.chrissylim.redpen</string>
     <key>CFBundleExecutable</key><string>RedPen</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0</string>
